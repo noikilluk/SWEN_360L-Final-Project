@@ -7,8 +7,9 @@ import { createContext, type ReactNode, use, useCallback, useEffect, useRef, use
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View, type KeyboardTypeOptions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, Radius, Shadow, Spacing } from '@/constants/theme';
+import { Radius, Shadow, Spacing } from '@/constants/theme';
 import { errorMessage } from '@/domain/errors';
+import { makeStyles, useTheme } from '@/state/theme';
 
 import { Button } from './button';
 import { Icon } from './icon';
@@ -86,6 +87,7 @@ export function useFeedback(): FeedbackApi {
 }
 
 function Dialog({ state, onClose }: { state: DialogState; onClose: () => void }) {
+  const styles = useStyles();
   const { options } = state;
   const [value, setValue] = useState(state.kind === 'prompt' ? (state.options.defaultValue ?? '') : '');
   const [error, setError] = useState<string | null>(null);
@@ -153,6 +155,8 @@ function Dialog({ state, onClose }: { state: DialogState; onClose: () => void })
 }
 
 function Toast({ message, tone, onDismiss }: { message: string; tone: ToastTone; onDismiss: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const palette = tone === 'error' ? styles.toastError : tone === 'info' ? styles.toastInfo : styles.toastSuccess;
   return (
@@ -163,7 +167,7 @@ function Toast({ message, tone, onDismiss }: { message: string; tone: ToastTone;
         accessibilityLiveRegion="assertive"
         accessibilityLabel={message}
         style={[styles.toast, palette, Shadow]}>
-        <Icon name={tone === 'error' ? 'error' : tone === 'info' ? 'info' : 'checkCircle'} size={20} color={Colors.inverse} />
+        <Icon name={tone === 'error' ? 'error' : tone === 'info' ? 'info' : 'checkCircle'} size={20} color={colors.inverse} />
         <AppText variant="label" color="inverse" style={styles.toastText}>
           {message}
         </AppText>
@@ -172,10 +176,10 @@ function Toast({ message, tone, onDismiss }: { message: string; tone: ToastTone;
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: Colors.overlay, justifyContent: 'center', padding: Spacing.five },
+const useStyles = makeStyles((c) => ({
+  backdrop: { flex: 1, backgroundColor: c.overlay, justifyContent: 'center', padding: Spacing.five },
   dialog: {
-    backgroundColor: Colors.background,
+    backgroundColor: c.background,
     borderRadius: Radius.xl,
     padding: Spacing.five,
     gap: Spacing.three,
@@ -197,7 +201,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   toastText: { flex: 1 },
-  toastSuccess: { backgroundColor: '#1F7A52' },
-  toastError: { backgroundColor: Colors.danger },
-  toastInfo: { backgroundColor: '#2A2A30' },
-});
+  toastSuccess: { backgroundColor: c.successStrong },
+  toastError: { backgroundColor: c.dangerStrong },
+  toastInfo: { backgroundColor: c.neutralStrong },
+}));

@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
+import { AppearanceSwitch } from '@/components/appearance-switch';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { useFeedback } from '@/components/ui/feedback';
-import { Divider, ListRow, SwitchRow } from '@/components/ui/misc';
+import { Divider, ListRow, SectionTitle, SwitchRow } from '@/components/ui/misc';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { unreadNotificationCount } from '@/data/selectors';
 import { validateDisplayName } from '@/domain/validation';
 import { ROLE_LABELS } from '@/domain/types';
@@ -18,11 +19,13 @@ import {
   enableDeviceNotifications,
 } from '@/lib/device-notifications';
 import { useApp, useDbState, useRequiredUser } from '@/state/app-provider';
+import { makeStyles } from '@/state/theme';
 
 import { HeaderActions } from './header-actions';
 
 /** Profile tab shared by every role. Role-specific links are passed in as children. */
 export function ProfileScreen({ children }: { children?: React.ReactNode }) {
+  const styles = useStyles();
   const user = useRequiredUser();
   const state = useDbState();
   const { services, signOut } = useApp();
@@ -83,6 +86,14 @@ export function ProfileScreen({ children }: { children?: React.ReactNode }) {
 
       {children}
 
+      <View style={styles.appearance}>
+        <SectionTitle title="Appearance" />
+        <AppearanceSwitch />
+        <AppText variant="caption" color="textSecondary">
+          System follows your device&apos;s light or dark setting. Saved on this device.
+        </AppText>
+      </View>
+
       <View>
         <ListRow icon="bell" title="Notifications" subtitle="Order updates and alerts" badge={unread} onPress={() => router.push('/notifications')} />
         <Divider />
@@ -120,16 +131,17 @@ export function ProfileScreen({ children }: { children?: React.ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   identity: { flexDirection: 'row', alignItems: 'center', gap: Spacing.four },
   avatar: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: Colors.primary,
+    backgroundColor: c.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   flex: { flex: 1, minWidth: 0, gap: Spacing.half },
   badgeRow: { flexDirection: 'row', gap: Spacing.two, marginTop: Spacing.one },
-});
+  appearance: { gap: Spacing.two },
+}));

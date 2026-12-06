@@ -3,11 +3,12 @@ import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { AppError, errorMessage } from '@/domain/errors';
 import { formatDay, formatTime } from '@/domain/time';
 import type { Order } from '@/domain/types';
 import { useCurrentUser, useDbState, useServices } from '@/state/app-provider';
+import { makeStyles, useTheme } from '@/state/theme';
 
 import { HeaderActions } from './header-actions';
 import { OrderStatusBadge } from './order-parts';
@@ -26,6 +27,8 @@ import { TextField } from './ui/text-field';
  * Only Ready or Missed orders can be collected.
  */
 export function ScanView({ orderId, inTabs, back }: { orderId?: string; inTabs?: boolean; back?: boolean }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const user = useCurrentUser();
   const state = useDbState();
   const services = useServices();
@@ -105,7 +108,7 @@ export function ScanView({ orderId, inTabs, back }: { orderId?: string; inTabs?:
     <Screen inTabs={inTabs} header={<ScreenHeader back={back} title="Verify pickup" subtitle={expected ? `Checking ${expected.number}` : 'Scan the customer’s QR code'} right={inTabs ? <HeaderActions /> : undefined} />}>
       {collected ? (
         <Card tone="success" style={styles.done}>
-          <Icon name="verified" size={48} color={Colors.successText} />
+          <Icon name="verified" size={48} color={colors.successText} />
           <AppText variant="title" color="successText">
             {collected} collected
           </AppText>
@@ -122,7 +125,7 @@ export function ScanView({ orderId, inTabs, back }: { orderId?: string; inTabs?:
             </View>
           ) : (
             <Card style={styles.cameraPlaceholder}>
-              <Icon name="scan" size={56} color={Colors.primary} />
+              <Icon name="scan" size={56} color={colors.primaryText} />
               <AppText variant="body" color="textSecondary" align="center">
                 Point the camera at the QR code on the customer&apos;s order screen.
               </AppText>
@@ -179,7 +182,7 @@ export function ScanView({ orderId, inTabs, back }: { orderId?: string; inTabs?:
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   cameraBox: { width: '100%', aspectRatio: 1, borderRadius: Radius.lg, overflow: 'hidden', backgroundColor: '#000' },
   frame: {
     position: 'absolute',
@@ -188,7 +191,7 @@ const styles = StyleSheet.create({
     right: '18%',
     bottom: '18%',
     borderWidth: 3,
-    borderColor: Colors.inverse,
+    borderColor: c.inverse,
     borderRadius: Radius.lg,
   },
   cameraPlaceholder: { alignItems: 'center', gap: Spacing.three, paddingVertical: Spacing.six },
@@ -196,4 +199,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   flex: { flex: 1 },
   done: { alignItems: 'center', gap: Spacing.three, paddingVertical: Spacing.five },
-});
+}));

@@ -414,7 +414,7 @@ export async function buildDemoState(crypto: CryptoProvider, realNow: Date): Pro
     });
   }
 
-  // Kitchen tasks.
+  // Kitchen tasks. The cupcake tasks are High priority because pickup is today.
   at(addMinutes(realNow, -40));
   await s.production.generateBatchTasks(owner, cupcakeBatch.id, kitchen);
   const firstTask = Object.values(db.getState().tasks)[0];
@@ -426,7 +426,7 @@ export async function buildDemoState(crypto: CryptoProvider, realNow: Date): Pro
     assigneeId: users.fatima,
     dueAt: day(4, 12),
   });
-  await s.production.createTask(owner, { title: 'Deep clean the oven trays', details: '' });
+  await s.production.createTask(owner, { title: 'Deep clean the oven trays', details: '', priority: 'low' });
 
   // A forgotten password for the administrator to handle.
   at(addMinutes(realNow, -120));

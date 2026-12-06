@@ -202,4 +202,49 @@ describe('kitchen tasks (Sprint 2)', () => {
     expect(s.db.getState().tasks[task.id].status).toBe('done');
     await expect(s.services.production.generateBatchTasks(s.owner.id, s.batch.id)).rejects.toMatchObject({ code: 'CONFLICT' });
   });
+
+  it('gives tasks a priority: Medium by default, or the one the owner picks', async () => {
+    const s = await createScenario();
+    const normal = await s.services.production.createTask(s.owner.id, { title: 'Wipe counters', details: '' });
+    expect(normal.priority).toBe('medium');
+    const urgent = await s.services.production.createTask(s.owner.id, {
+      title: 'Bake 24 cupcakes',
+      details: '',
+      assigneeId: s.kitchen.id,
+      priority: 'high',
+    });
+    expect(urgent.priority).toBe('high');
+    const alert = Object.values(s.db.getState().notifications).find((n) => n.userId === s.kitchen.id);
+    expect(alert?.body).toContain('High priority');
+    await expect(
+      s.services.production.createTask(s.owner.id, { title: 'Odd', details: '', priority: 'urgent' as never }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+  });
+
+  it('lets only owners change a priority, and tells the assignee when it becomes High', async () => {
+    const s = await createScenario();
+    const task = await s.services.production.createTask(s.owner.id, { title: 'Prep boxes', details: '', assigneeId: s.kitchen.id });
+    await expect(s.services.production.setTaskPriority(s.kitchen.id, task.id, 'high')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await s.services.production.setTaskPriority(s.owner.id, task.id, 'high');
+    expect(s.db.getState().tasks[task.id].priority).toBe('high');
+    const titles = Object.values(s.db.getState().notifications)
+      .filter((n) => n.userId === s.kitchen.id)
+      .map((n) => n.title);
+    expect(titles).toContain('Task is now High priority');
+    await s.services.production.setTaskPriority(s.owner.id, task.id, 'low');
+    expect(s.db.getState().tasks[task.id].priority).toBe('low');
+  });
+
+  it('makes generated tasks High priority when the batch is collected within a day', async () => {
+    const later = await createScenario();
+    await later.order(later.alice, 1);
+    await later.services.production.generateBatchTasks(later.owner.id, later.batch.id);
+    expect(Object.values(later.db.getState().tasks).map((t) => t.priority)).toEqual(['medium']);
+
+    const soon = await createScenario();
+    await soon.order(soon.alice, 1);
+    soon.clock.set(addMinutes(soon.collection, -12 * 60));
+    await soon.services.production.generateBatchTasks(soon.owner.id, soon.batch.id);
+    expect(Object.values(soon.db.getState().tasks).map((t) => t.priority)).toEqual(['high']);
+  });
 });

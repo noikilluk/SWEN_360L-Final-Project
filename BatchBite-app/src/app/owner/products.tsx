@@ -10,13 +10,15 @@ import { useFeedback } from '@/components/ui/feedback';
 import { EmptyState } from '@/components/ui/misc';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { formatMoney } from '@/domain/money';
 import { linesCost, unitRecipe } from '@/domain/recipe';
 import { useDbState, useRequiredUser, useServices } from '@/state/app-provider';
+import { useTheme } from '@/state/theme';
 
 /** Product listings (FR-02). Only business owners can manage products. */
 export default function OwnerProducts() {
+  const { colors } = useTheme();
   const user = useRequiredUser();
   const state = useDbState();
   const services = useServices();
@@ -64,8 +66,8 @@ export default function OwnerProducts() {
                   <Switch
                     accessibilityLabel={`Show ${product.name} to customers`}
                     value={product.active}
-                    trackColor={{ true: Colors.primary, false: Colors.track }}
-                    thumbColor={Colors.background}
+                    trackColor={{ true: colors.primary, false: colors.track }}
+                    thumbColor={colors.background}
                     onValueChange={(active) =>
                       services.catalogue
                         .setProductActive(user.id, product.id, active)

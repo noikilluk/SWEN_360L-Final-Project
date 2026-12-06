@@ -1,6 +1,7 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Colors, type ColorName, Fonts } from '@/constants/theme';
+import { type ColorName, Fonts } from '@/constants/theme';
+import { useTheme } from '@/state/theme';
 
 export type TextVariant =
   | 'display'
@@ -22,9 +23,10 @@ export type AppTextProps = TextProps & {
 
 /** Text in Rethink Sans with the BatchBite type scale. */
 export function AppText({ variant = 'body', color = 'text', align, style, ...rest }: AppTextProps) {
+  const { colors } = useTheme();
   return (
     <Text
-      style={[styles[variant], { color: Colors[color] }, align ? { textAlign: align } : null, style]}
+      style={[styles[variant], { color: colors[color] }, align ? { textAlign: align } : null, style]}
       maxFontSizeMultiplier={1.6}
       {...rest}
     />

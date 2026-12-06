@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
 import { cartUnitCount, unreadNotificationCount } from '@/data/selectors';
 import { useCurrentUser, useDbState } from '@/state/app-provider';
+import { useTheme } from '@/state/theme';
 
 import { Icon } from './ui/icon';
 import { CountBadge } from './ui/misc';
@@ -35,9 +35,10 @@ export function HeaderActions({ showCart }: { showCart?: boolean }) {
 }
 
 function IconButton({ icon, label, count, onPress }: { icon: 'bell' | 'cart'; label: string; count: number; onPress: () => void }) {
+  const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={styles.button}>
-      <Icon name={icon} size={26} color={Colors.primary} />
+      <Icon name={icon} size={26} color={colors.primaryText} />
       {count > 0 ? (
         <View style={styles.badge}>
           <CountBadge count={count} small />

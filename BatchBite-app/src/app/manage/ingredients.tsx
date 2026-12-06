@@ -12,17 +12,19 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { canOrder } from '@/domain/batch';
 import { availableStock, findShortfalls, formatQuantity, isLowStock, mergeLines } from '@/domain/recipe';
 import type { Ingredient, IngredientUnit } from '@/domain/types';
 import { estimateBatchNeeds } from '@/services/batch-service';
 import { useDbState, useNow, useRequiredUser, useServices } from '@/state/app-provider';
+import { makeStyles } from '@/state/theme';
 
 const UNITS: IngredientUnit[] = ['g', 'ml', 'pcs'];
 
 /** Ingredient stock, reservations and planning (Sprint 2: ingredient planning and stock reservations). */
 export default function IngredientsScreen() {
+  const styles = useStyles();
   const user = useRequiredUser();
   const state = useDbState();
   const services = useServices();
@@ -129,6 +131,7 @@ export default function IngredientsScreen() {
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.stat}>
       <AppText variant="small" color="textSecondary">
@@ -141,6 +144,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 /** Add or edit an ingredient. Cost is entered per kg / L / piece for convenience. */
 function IngredientSheet({ ingredient, onClose }: { ingredient?: Ingredient; onClose: () => void }) {
+  const styles = useStyles();
   const user = useRequiredUser();
   const services = useServices();
   const insets = useSafeAreaInsets();
@@ -205,15 +209,15 @@ function IngredientSheet({ ingredient, onClose }: { ingredient?: Ingredient; onC
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   list: { gap: Spacing.three },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   flex: { flex: 1, minWidth: 0 },
   stat: { flex: 1, gap: Spacing.half },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one },
-  backdrop: { flex: 1, backgroundColor: Colors.overlay, justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: Colors.background,
+    backgroundColor: c.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     maxHeight: '90%',
@@ -223,4 +227,4 @@ const styles = StyleSheet.create({
   },
   sheetContent: { padding: Spacing.four, gap: Spacing.three },
   units: { flexDirection: 'row', gap: Spacing.two },
-});
+}));

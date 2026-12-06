@@ -1,11 +1,13 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Fonts, Radius } from '@/constants/theme';
+import { makeStyles } from '@/state/theme';
 
 import { AppText } from './ui/text';
 
 /** The BatchBite wordmark: white text on a purple rounded block. */
 export function Logo({ size = 'large' }: { size?: 'large' | 'small' }) {
+  const styles = useStyles();
   const large = size === 'large';
   return (
     <View
@@ -19,9 +21,9 @@ export function Logo({ size = 'large' }: { size?: 'large' | 'small' }) {
   );
 }
 
-const styles = StyleSheet.create({
-  block: { backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' },
+const useStyles = makeStyles((c) => ({
+  block: { backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
   large: { borderRadius: Radius.xl, paddingVertical: 22, alignSelf: 'stretch' },
   small: { borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 6, alignSelf: 'flex-start' },
   text: { fontFamily: Fonts.medium },
-});
+}));

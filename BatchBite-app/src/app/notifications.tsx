@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -8,12 +8,13 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import { EmptyState } from '@/components/ui/misc';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { notificationsFor } from '@/data/selectors';
 import { formatAgo } from '@/domain/time';
 import type { AppNotification, NotificationKind } from '@/domain/types';
 import { useDbState, useNow, useRequiredUser, useServices } from '@/state/app-provider';
 import { HOME_HREF } from '@/state/navigation';
+import { makeStyles, useTheme } from '@/state/theme';
 
 const ICONS: Record<NotificationKind, IconName> = {
   order_confirmed: 'checkCircle',
@@ -34,6 +35,8 @@ const ICONS: Record<NotificationKind, IconName> = {
 
 /** Notification inbox for every role (confirmation, ready, delay, missed collection, staff alerts). */
 export default function NotificationsScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const user = useRequiredUser();
   const state = useDbState();
   const services = useServices();
@@ -79,7 +82,7 @@ export default function NotificationsScreen() {
               accessibilityLabel={`${notification.read ? '' : 'Unread. '}${notification.title}. ${notification.body}`}
               style={styles.item}>
               <View style={styles.icon}>
-                <Icon name={ICONS[notification.kind]} size={20} color={Colors.primary} />
+                <Icon name={ICONS[notification.kind]} size={20} color={colors.primaryText} />
               </View>
               <View style={styles.flex}>
                 <AppText variant="bodyStrong">{notification.title}</AppText>
@@ -97,7 +100,7 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   actions: { flexDirection: 'row', gap: Spacing.two },
   list: { gap: Spacing.two },
   item: { flexDirection: 'row', gap: Spacing.three, alignItems: 'flex-start', padding: Spacing.three },
@@ -105,10 +108,10 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: Colors.background,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   flex: { flex: 1, gap: Spacing.half, minWidth: 0 },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.primary, marginTop: 6 },
-});
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: c.primary, marginTop: 6 },
+}));

@@ -1,27 +1,29 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { themed, useTheme } from '@/state/theme';
 
 import { AppText } from './text';
 
 export type BadgeTone = 'warning' | 'success' | 'neutral' | 'danger' | 'primary' | 'info' | 'dark';
 
-const TONES: Record<BadgeTone, { background: string; text: string }> = {
-  warning: { background: Colors.warning, text: Colors.warningText },
-  success: { background: Colors.success, text: Colors.successText },
-  neutral: { background: Colors.surfaceStrong, text: Colors.textSecondary },
-  danger: { background: Colors.dangerSoft, text: Colors.danger },
-  primary: { background: Colors.primarySoft, text: Colors.primary },
-  info: { background: Colors.info, text: Colors.infoText },
-  dark: { background: '#2A2A30', text: Colors.inverse },
-};
+const TONES = themed((c): Record<BadgeTone, { background: string; text: string }> => ({
+  warning: { background: c.warning, text: c.warningText },
+  success: { background: c.success, text: c.successText },
+  neutral: { background: c.surfaceStrong, text: c.textSecondary },
+  danger: { background: c.dangerSoft, text: c.danger },
+  primary: { background: c.primarySoft, text: c.primaryText },
+  info: { background: c.info, text: c.infoText },
+  dark: { background: c.neutralStrong, text: c.inverse },
+}));
 
 /** Small status label such as "Closing soon" (yellow) or "Pickup today" (green). */
 export function Badge({ label, tone = 'neutral' }: { label: string; tone?: BadgeTone }) {
-  const colors = TONES[tone];
+  const { scheme } = useTheme();
+  const toneColors = TONES[scheme][tone];
   return (
-    <View style={[styles.badge, { backgroundColor: colors.background }]}>
-      <AppText variant="small" style={{ color: colors.text }} numberOfLines={1}>
+    <View style={[styles.badge, { backgroundColor: toneColors.background }]}>
+      <AppText variant="small" style={{ color: toneColors.text }} numberOfLines={1}>
         {label}
       </AppText>
     </View>

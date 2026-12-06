@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { ProductImage } from '@/components/product-image';
 import { Badge } from '@/components/ui/badge';
@@ -15,13 +15,14 @@ import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { SelectSheet } from '@/components/ui/select-sheet';
 import { AppText } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { filsToInput, formatMoney, parseMoney } from '@/domain/money';
 import { linesCost, unitRecipe } from '@/domain/recipe';
 import { formatDateTime } from '@/domain/time';
 import type { ID, RecipeLine } from '@/domain/types';
 import { MAX_PHOTO_LENGTH, NEW_VARIANT_PREFIX } from '@/services/catalogue-service';
 import { useDbState, useRequiredUser, useServices } from '@/state/app-provider';
+import { makeStyles, useTheme } from '@/state/theme';
 
 const EMOJIS = ['🍰', '🍫', '🧁', '🍪', '🍩', '🥐', '🎂', '🥧', '🍞', '🧇', '🍮', '🥨'];
 
@@ -40,6 +41,8 @@ const fromDrafts = (drafts: LineDraft[]): RecipeLine[] =>
 
 /** Product editor: details, options, recipe and version history (FR-02, Sprint 2 versioning). */
 export default function ProductEditorScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const user = useRequiredUser();
   const state = useDbState();
@@ -139,7 +142,7 @@ export default function ProductEditorScreen() {
               <AppText variant="body" numberOfLines={1} style={styles.flex}>
                 {ingredient?.name ?? 'Choose ingredient'}
               </AppText>
-              <Icon name="chevronDown" size={16} color={Colors.primary} />
+              <Icon name="chevronDown" size={16} color={colors.primaryText} />
             </Pressable>
             <TextInput
               value={line.quantity}
@@ -152,7 +155,7 @@ export default function ProductEditorScreen() {
               {ingredient?.unit ?? ''}
             </AppText>
             <Pressable accessibilityRole="button" accessibilityLabel="Remove ingredient" hitSlop={8} onPress={() => updateLines(target, (ls) => ls.filter((l) => l.key !== line.key))}>
-              <Icon name="close" size={18} color={Colors.textSecondary} />
+              <Icon name="close" size={18} color={colors.textSecondary} />
             </Pressable>
           </View>
         );
@@ -225,7 +228,7 @@ export default function ProductEditorScreen() {
               hitSlop={8}
               onPress={() => setVariants((vs) => vs.filter((v) => v.id !== variant.id))}
               style={variants.length === 1 && styles.disabled}>
-              <Icon name="trash" size={20} color={Colors.textSecondary} />
+              <Icon name="trash" size={20} color={colors.textSecondary} />
             </Pressable>
           </View>
         ))}
@@ -289,11 +292,11 @@ export default function ProductEditorScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   photoActions: { flexDirection: 'row', gap: Spacing.two },
   emojis: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  emoji: { width: 46, height: 46, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface },
-  emojiSelected: { borderWidth: 2, borderColor: Colors.primary, backgroundColor: Colors.primarySoft },
+  emoji: { width: 46, height: 46, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface },
+  emojiSelected: { borderWidth: 2, borderColor: c.primary, backgroundColor: c.primarySoft },
   emojiText: { fontSize: 24, lineHeight: 30 },
   section: { gap: Spacing.two },
   variantRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
@@ -308,7 +311,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.one,
     borderWidth: 1.2,
-    borderColor: Colors.primaryMuted,
+    borderColor: c.primaryMuted,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.three,
     minHeight: 44,
@@ -316,14 +319,14 @@ const styles = StyleSheet.create({
   qty: {
     width: 72,
     borderWidth: 1.2,
-    borderColor: Colors.primaryMuted,
+    borderColor: c.primaryMuted,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.two,
     minHeight: 44,
     fontFamily: Fonts.regular,
     fontSize: 15,
     textAlign: 'right',
-    color: Colors.text,
+    color: c.text,
   },
   unit: { width: 28 },
-});
+}));

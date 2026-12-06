@@ -8,7 +8,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/state/theme';
 
 import { AppText } from './ui/text';
 
@@ -31,6 +32,7 @@ export function ColumnChart({
   height?: number;
   title: string;
 }) {
+  const styles = useStyles();
   const [selected, setSelected] = useState<string | null>(null);
   const [asTable, setAsTable] = useState(false);
   const max = Math.max(1, ...points.map((p) => p.value));
@@ -97,6 +99,7 @@ export interface BarRow {
 
 /** Horizontal bars with the value at the tip, for rankings such as top products. */
 export function BarList({ rows, title }: { rows: BarRow[]; title: string }) {
+  const styles = useStyles();
   const [asTable, setAsTable] = useState(false);
   const max = Math.max(1, ...rows.map((r) => r.max ?? r.value));
   return (
@@ -134,7 +137,7 @@ export function BarList({ rows, title }: { rows: BarRow[]; title: string }) {
 function TableToggle({ asTable, onToggle }: { asTable: boolean; onToggle: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onToggle} hitSlop={8}>
-      <AppText variant="small" color="primary">
+      <AppText variant="small" color="primaryText">
         {asTable ? 'Show chart' : 'Show table'}
       </AppText>
     </Pressable>
@@ -142,6 +145,7 @@ function TableToggle({ asTable, onToggle }: { asTable: boolean; onToggle: () => 
 }
 
 function DataTable({ rows, title }: { rows: string[][]; title: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.table} accessibilityLabel={`${title} table`}>
       {rows.map(([label, value]) => (
@@ -156,7 +160,7 @@ function DataTable({ rows, title }: { rows: string[][]; title: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: { gap: Spacing.two },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   flex: { flex: 1, minWidth: 0 },
@@ -165,24 +169,24 @@ const styles = StyleSheet.create({
   column: {
     width: '100%',
     maxWidth: 24,
-    backgroundColor: Colors.primary,
+    backgroundColor: c.primary,
     borderTopLeftRadius: 4,
     borderTopRightRadius: 4,
   },
   last: {},
-  baseline: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.track },
+  baseline: { height: StyleSheet.hairlineWidth, backgroundColor: c.track },
   axis: { flexDirection: 'row' },
   barRow: { gap: Spacing.half },
   barLine: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   barTrack: { flex: 1, height: 12, justifyContent: 'center' },
-  bar: { height: 12, backgroundColor: Colors.primary, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
+  bar: { height: 12, backgroundColor: c.primary, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
   barValue: { minWidth: 64, textAlign: 'right' },
-  table: { borderRadius: Radius.sm, borderWidth: 1, borderColor: Colors.border },
+  table: { borderRadius: Radius.sm, borderWidth: 1, borderColor: c.border },
   tableRow: {
     flexDirection: 'row',
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Colors.border,
+    borderBottomColor: c.border,
   },
-});
+}));

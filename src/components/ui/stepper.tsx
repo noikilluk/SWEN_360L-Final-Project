@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/state/theme';
 
 import { Icon } from './icon';
 import { AppText } from './text';
@@ -18,6 +19,7 @@ export interface StepperProps {
 
 /** "−  2  +" control from the item page and cart wireframes. */
 export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label, wide }: StepperProps) {
+  const styles = useStyles();
   const canDecrease = value - step >= min;
   const canIncrease = value + step <= max;
   return (
@@ -44,6 +46,8 @@ function StepButton({
   disabled: boolean;
   onPress: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -53,29 +57,29 @@ function StepButton({
       onPress={onPress}
       hitSlop={6}
       style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.disabled]}>
-      <Icon name={icon} size={16} color={Colors.text} />
+      <Icon name={icon} size={16} color={colors.text} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   button: {
     width: 38,
     height: 38,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.surface,
+    backgroundColor: c.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { backgroundColor: Colors.surfaceStrong },
+  pressed: { backgroundColor: c.surfaceStrong },
   disabled: { opacity: 0.35 },
   value: { minWidth: 36, alignItems: 'center' },
   wide: {
     minWidth: 120,
     borderWidth: 1.2,
-    borderColor: Colors.primaryMuted,
+    borderColor: c.primaryMuted,
     borderRadius: Radius.md,
     paddingVertical: Spacing.two,
   },
-});
+}));

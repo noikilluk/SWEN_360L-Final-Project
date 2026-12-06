@@ -1,7 +1,8 @@
 import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/state/theme';
 
 import { Button } from './button';
 import { Icon } from './icon';
@@ -27,6 +28,8 @@ export function SelectSheet({
   onSelect: (key: string) => void;
   onClose: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
@@ -49,7 +52,7 @@ export function SelectSheet({
                   onPress={() => onSelect(item.key)}
                   style={[styles.option, selected && styles.selected]}>
                   <View style={styles.flex}>
-                    <AppText variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'primary' : 'text'}>
+                    <AppText variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'primaryText' : 'text'}>
                       {item.label}
                     </AppText>
                     {item.detail ? (
@@ -58,7 +61,7 @@ export function SelectSheet({
                       </AppText>
                     ) : null}
                   </View>
-                  {selected ? <Icon name="check" size={18} color={Colors.primary} /> : null}
+                  {selected ? <Icon name="check" size={18} color={colors.primaryText} /> : null}
                 </Pressable>
               );
             }}
@@ -70,10 +73,10 @@ export function SelectSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: Colors.overlay, justifyContent: 'flex-end' },
+const useStyles = makeStyles((c) => ({
+  backdrop: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: Colors.background,
+    backgroundColor: c.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.four,
@@ -85,6 +88,6 @@ const styles = StyleSheet.create({
   },
   list: { flexGrow: 0 },
   option: { minHeight: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.three, borderRadius: Radius.sm, gap: Spacing.two },
-  selected: { backgroundColor: Colors.primarySoft },
+  selected: { backgroundColor: c.primarySoft },
   flex: { flex: 1 },
-});
+}));

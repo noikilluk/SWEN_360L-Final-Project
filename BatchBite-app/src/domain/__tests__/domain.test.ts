@@ -4,8 +4,9 @@ import { formatMoney, parseMoney } from '@/domain/money';
 import { ORDER_TRANSITIONS, assertTransition, canTransition } from '@/domain/order-state';
 import { can } from '@/domain/permissions';
 import { findShortfalls, formatQuantity, mergeLines, unitRecipe } from '@/domain/recipe';
+import { compareTasks, priorityForDue } from '@/domain/tasks';
 import { formatDateTime, formatDuration, formatRelativeDay } from '@/domain/time';
-import type { Batch, Ingredient, PickupSlot } from '@/domain/types';
+import type { Batch, Ingredient, PickupSlot, ProductionTask } from '@/domain/types';
 import { validatePassword, validateUsername } from '@/domain/validation';
 import { TEST_NOW, createTestApp } from '@/test-utils/setup';
 
@@ -118,6 +119,36 @@ describe('recipes', () => {
     const shortfalls = findShortfalls([{ ingredientId: 'flour', quantity: 500 }], { flour: ingredient('flour', 600, 300) });
     expect(shortfalls).toEqual([expect.objectContaining({ needed: 500, available: 300, missing: 200 })]);
     expect(formatQuantity(2500, 'g')).toBe('2.5 kg');
+  });
+});
+
+describe('kitchen task priority', () => {
+  const task = (id: string, priority: ProductionTask['priority'], dueAt?: string): ProductionTask => ({
+    id,
+    title: id,
+    details: '',
+    status: 'todo',
+    priority,
+    dueAt,
+    createdAt: '2026-10-19T06:00:00.000Z',
+    createdBy: 'owner',
+    updatedAt: '2026-10-19T06:00:00.000Z',
+  });
+
+  it('lists High first, then the earliest due, then tasks with no due time', () => {
+    const tasks = [
+      task('low-soon', 'low', '2026-10-19T09:00:00.000Z'),
+      task('medium-none', 'medium'),
+      task('medium-late', 'medium', '2026-10-21T09:00:00.000Z'),
+      task('high-late', 'high', '2026-10-22T09:00:00.000Z'),
+      task('medium-early', 'medium', '2026-10-20T09:00:00.000Z'),
+    ];
+    expect(tasks.sort(compareTasks).map((t) => t.id)).toEqual(['high-late', 'medium-early', 'medium-late', 'medium-none', 'low-soon']);
+  });
+
+  it('makes generated tasks High when collection is within a day', () => {
+    expect(priorityForDue(new Date(2026, 9, 20, 9, 0), TEST_NOW)).toBe('high');
+    expect(priorityForDue(new Date(2026, 9, 21, 9, 0), TEST_NOW)).toBe('medium');
   });
 });
 

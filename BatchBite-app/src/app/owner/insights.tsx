@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { BarList, ColumnChart } from '@/components/charts';
 import { HeaderActions } from '@/components/header-actions';
@@ -8,12 +8,13 @@ import { Chip } from '@/components/ui/chip';
 import { KeyValue, SectionTitle } from '@/components/ui/misc';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { computeInsights } from '@/domain/insights';
 import { formatMoney } from '@/domain/money';
 import { formatQuantity } from '@/domain/recipe';
 import { formatDay, formatDuration } from '@/domain/time';
 import { useDbState, useNow } from '@/state/app-provider';
+import { makeStyles } from '@/state/theme';
 
 const RANGES = [7, 14, 30] as const;
 
@@ -21,6 +22,7 @@ const percent = (value: number | null) => (value === null ? '—' : `${Math.roun
 
 /** Sales and production insights (Sprint 2). */
 export default function OwnerInsights() {
+  const styles = useStyles();
   const state = useDbState();
   const now = useNow(60_000);
   const [days, setDays] = useState<(typeof RANGES)[number]>(14);
@@ -123,6 +125,7 @@ export default function OwnerInsights() {
 }
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.tile}>
       <AppText variant="caption" color="textSecondary">
@@ -140,7 +143,7 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   ranges: { flexDirection: 'row', gap: Spacing.two },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
   tile: {
@@ -148,8 +151,8 @@ const styles = StyleSheet.create({
     flexBasis: '45%',
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: c.border,
     padding: Spacing.four,
     gap: Spacing.half,
   },
-});
+}));

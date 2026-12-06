@@ -2,6 +2,7 @@ import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { AppearanceSwitch } from '@/components/appearance-switch';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -115,6 +116,13 @@ export default function SignInScreen() {
             </View>
           </Collapsible>
         ) : null}
+
+        <View style={styles.appearance}>
+          <AppText variant="caption" color="textSecondary" align="center">
+            Appearance
+          </AppText>
+          <AppearanceSwitch compact />
+        </View>
       </View>
     </Screen>
   );
@@ -126,4 +134,5 @@ const styles = StyleSheet.create({
   forgot: { alignSelf: 'center' },
   footer: { gap: Spacing.two },
   demoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  appearance: { gap: Spacing.two, alignItems: 'center', marginTop: Spacing.two },
 });

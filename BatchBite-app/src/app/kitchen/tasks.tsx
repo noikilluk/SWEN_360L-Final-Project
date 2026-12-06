@@ -8,6 +8,7 @@ import { useFeedback } from '@/components/ui/feedback';
 import { EmptyState, SectionTitle } from '@/components/ui/misc';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
+import { compareTasks } from '@/domain/tasks';
 import type { TaskStatus } from '@/domain/types';
 import { useDbState, useRequiredUser, useServices } from '@/state/app-provider';
 
@@ -19,9 +20,11 @@ export default function KitchenTasks() {
   const { toast, showError } = useFeedback();
   const [showDone, setShowDone] = useState(false);
 
-  const tasks = Object.values(state.tasks).sort((a, b) => (a.dueAt ?? a.createdAt).localeCompare(b.dueAt ?? b.createdAt));
+  // Highest priority first, then the earliest due.
+  const tasks = Object.values(state.tasks).sort(compareTasks);
   const mine = tasks.filter((t) => t.assigneeId === user.id && (showDone ? t.status === 'done' : t.status !== 'done'));
   const open = tasks.filter((t) => !t.assigneeId && t.status !== 'done');
+  const urgent = tasks.filter((t) => t.priority === 'high' && t.status !== 'done' && (t.assigneeId === user.id || !t.assigneeId)).length;
 
   const setStatus = async (taskId: string, status: TaskStatus) => {
     try {
@@ -33,7 +36,7 @@ export default function KitchenTasks() {
   };
 
   return (
-    <Screen inTabs header={<ScreenHeader title="My tasks" right={<HeaderActions />} />}>
+    <Screen inTabs header={<ScreenHeader title="My tasks" subtitle={urgent ? `${urgent} high priority` : undefined} right={<HeaderActions />} />}>
       <View style={styles.tabs}>
         <Chip label="Open" selected={!showDone} onPress={() => setShowDone(false)} />
         <Chip label="Done" selected={showDone} onPress={() => setShowDone(true)} />

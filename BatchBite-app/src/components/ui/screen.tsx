@@ -13,7 +13,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/state/theme';
 
 import { Icon } from './icon';
 import { AppText } from './text';
@@ -37,6 +38,8 @@ export interface ScreenProps {
  * phone-width column that stays centred on tablets and the web.
  */
 export function Screen({ children, header, footer, scroll = true, inTabs, contentStyle, onRefresh, refreshing }: ScreenProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const body = (
     <View style={[styles.content, contentStyle]}>{children}</View>
@@ -50,7 +53,7 @@ export function Screen({ children, header, footer, scroll = true, inTabs, conten
             style={styles.flex}
             contentContainerStyle={[styles.scrollContent, { paddingBottom: footer || inTabs ? Spacing.five : insets.bottom + Spacing.five }]}
             keyboardShouldPersistTaps="handled"
-            refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={Colors.primary} /> : undefined}>
+            refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primaryText} /> : undefined}>
             <View style={styles.column}>{body}</View>
           </ScrollView>
         ) : (
@@ -79,6 +82,8 @@ export interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ title, subtitle, back, fallbackHref, right, left, large }: ScreenHeaderProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const goBack = () => {
     if (router.canGoBack()) router.back();
     else if (fallbackHref) router.replace(fallbackHref);
@@ -89,7 +94,7 @@ export function ScreenHeader({ title, subtitle, back, fallbackHref, right, left,
       <View style={styles.headerRow}>
         {back ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} hitSlop={12} style={styles.back}>
-            <Icon name="back" size={28} color={Colors.primary} />
+            <Icon name="back" size={28} color={colors.primaryText} />
           </Pressable>
         ) : null}
         {left}
@@ -111,8 +116,8 @@ export function ScreenHeader({ title, subtitle, back, fallbackHref, right, left,
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.background },
+const useStyles = makeStyles((c) => ({
+  root: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
   column: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
   scrollContent: { flexGrow: 1 },
@@ -121,12 +126,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.background,
+    borderTopColor: c.border,
+    backgroundColor: c.background,
   },
   header: { paddingHorizontal: Spacing.four, paddingTop: Spacing.three, paddingBottom: Spacing.three, gap: Spacing.one },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, minHeight: 44 },
   back: { paddingRight: Spacing.one },
   headerTitle: { flex: 1, minWidth: 0 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
-});
+}));

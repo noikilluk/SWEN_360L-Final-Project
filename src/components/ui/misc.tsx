@@ -5,7 +5,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles, themed, useTheme } from '@/state/theme';
 
 import { Button } from './button';
 import { Icon, type IconName } from './icon';
@@ -24,10 +25,12 @@ export function EmptyState({
   actionLabel?: string;
   onAction?: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>
-        <Icon name={icon} size={32} color={Colors.primary} />
+        <Icon name={icon} size={32} color={colors.primaryText} />
       </View>
       <AppText variant="heading" align="center">
         {title}
@@ -43,6 +46,7 @@ export function EmptyState({
 }
 
 export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const styles = useStyles();
   return (
     <View style={styles.sectionRow}>
       <AppText variant="heading" accessibilityRole="header" style={styles.flex}>
@@ -50,7 +54,7 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
       </AppText>
       {action && onAction ? (
         <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8}>
-          <AppText variant="label" color="primary">
+          <AppText variant="label" color="primaryText">
             {action}
           </AppText>
         </Pressable>
@@ -76,11 +80,13 @@ export function ListRow({
   danger?: boolean;
   badge?: number;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const content = (
     <>
       {icon ? (
-        <View style={[styles.rowIcon, danger && { backgroundColor: Colors.dangerSoft }]}>
-          <Icon name={icon} size={20} color={danger ? Colors.danger : Colors.primary} />
+        <View style={[styles.rowIcon, danger && { backgroundColor: colors.dangerSoft }]}>
+          <Icon name={icon} size={20} color={danger ? colors.danger : colors.primary} />
         </View>
       ) : null}
       <View style={styles.flex}>
@@ -95,7 +101,7 @@ export function ListRow({
       </View>
       {badge ? <CountBadge count={badge} /> : null}
       {right}
-      {onPress && !right ? <Icon name="chevronRight" size={18} color={Colors.textMuted} /> : null}
+      {onPress && !right ? <Icon name="chevronRight" size={18} color={colors.textMuted} /> : null}
     </>
   );
   if (!onPress) return <View style={styles.row}>{content}</View>;
@@ -111,6 +117,7 @@ export function ListRow({
 }
 
 export function CountBadge({ count, small }: { count: number; small?: boolean }) {
+  const styles = useStyles();
   if (count <= 0) return null;
   return (
     <View style={[styles.count, small && styles.countSmall]}>
@@ -122,6 +129,7 @@ export function CountBadge({ count, small }: { count: number; small?: boolean })
 }
 
 export function KeyValue({ label, value, strong }: { label: string; value: ReactNode; strong?: boolean }) {
+  const styles = useStyles();
   return (
     <View style={styles.kv}>
       <AppText variant={strong ? 'bodyStrong' : 'body'} color={strong ? 'text' : 'textSecondary'} style={styles.flex}>
@@ -149,6 +157,8 @@ export function SwitchRow({
   onValueChange: (value: boolean) => void;
   disabled?: boolean;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.row}>
       <View style={styles.flex}>
@@ -164,8 +174,8 @@ export function SwitchRow({
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ true: Colors.primary, false: Colors.track }}
-        thumbColor={Colors.background}
+        trackColor={{ true: colors.primary, false: colors.track }}
+        thumbColor={colors.background}
       />
     </View>
   );
@@ -186,7 +196,9 @@ export function Banner({
   action?: string;
   onAction?: () => void;
 }) {
-  const palette = BANNER_TONES[tone];
+  const styles = useStyles();
+  const { scheme } = useTheme();
+  const palette = BANNER_TONES[scheme][tone];
   return (
     <View style={[styles.banner, { backgroundColor: palette.background, borderColor: palette.border }]} accessibilityRole="alert">
       <Icon name={icon ?? (tone === 'success' ? 'checkCircle' : tone === 'danger' ? 'error' : tone === 'warning' ? 'warning' : 'info')} size={20} color={palette.text} />
@@ -212,25 +224,26 @@ export function Banner({
 }
 
 export function Divider() {
+  const styles = useStyles();
   return <View style={styles.divider} />;
 }
 
-const BANNER_TONES = {
-  info: { background: Colors.info, border: '#C9D9F5', text: Colors.infoText },
-  warning: { background: '#FBF4D8', border: Colors.warning, text: Colors.warningText },
-  danger: { background: Colors.dangerSoft, border: '#F2C4C4', text: Colors.danger },
-  success: { background: Colors.successSoft, border: '#B9E8D0', text: Colors.successText },
-  primary: { background: Colors.primarySoft, border: '#E3CCF5', text: Colors.primary },
-};
+const BANNER_TONES = themed((c) => ({
+  info: { background: c.info, border: c.infoBorder, text: c.infoText },
+  warning: { background: c.warningSoft, border: c.warning, text: c.warningText },
+  danger: { background: c.dangerSoft, border: c.dangerBorder, text: c.danger },
+  success: { background: c.successSoft, border: c.successBorder, text: c.successText },
+  primary: { background: c.primarySoft, border: c.primaryBorder, text: c.primaryText },
+}));
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   flex: { flex: 1, minWidth: 0 },
   empty: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.six, paddingHorizontal: Spacing.four },
   emptyIcon: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: c.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.two,
@@ -249,7 +262,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: c.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -257,7 +270,7 @@ const styles = StyleSheet.create({
     minWidth: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: Colors.primary,
+    backgroundColor: c.primary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
@@ -274,5 +287,5 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   bannerAction: { marginTop: Spacing.one },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.border, marginVertical: Spacing.one },
-});
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: c.border, marginVertical: Spacing.one },
+}));

@@ -4,11 +4,11 @@
  * once a minute while the app is open.
  */
 import { type ReactNode, use, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { AppText } from '@/components/ui/text';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { asyncStorageAdapter } from '@/data/async-storage-adapter';
 import { Database } from '@/data/database';
 import type { DbKey, DbState } from '@/data/schema';
@@ -17,6 +17,7 @@ import { errorMessage } from '@/domain/errors';
 import type { ID, User } from '@/domain/types';
 import { expoCrypto } from '@/lib/crypto';
 import { type Services, createServices } from '@/services';
+import { makeStyles, useTheme } from '@/state/theme';
 
 import { AppContext, type AppContextValue } from './app-context';
 
@@ -40,6 +41,8 @@ async function boot(): Promise<Extract<Boot, { status: 'ready' }>> {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [state, setState] = useState<Boot>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -98,7 +101,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   if (state.status === 'loading') {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={Colors.primary} />
+        <ActivityIndicator size="large" color={colors.primaryText} />
         <AppText variant="label" color="textSecondary">
           Preparing your kitchen…
         </AppText>
@@ -180,13 +183,13 @@ export function useNow(intervalMs = 30_000): Date {
   return now;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   center: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.four,
     padding: Spacing.six,
-    backgroundColor: Colors.background,
+    backgroundColor: c.background,
   },
-});
+}));

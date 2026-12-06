@@ -13,8 +13,9 @@ import { AppText } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { staffMembers } from '@/data/selectors';
+import { compareTasks, DEFAULT_TASK_PRIORITY, PRIORITY_LABELS } from '@/domain/tasks';
 import { formatDay } from '@/domain/time';
-import type { ID, TaskStatus } from '@/domain/types';
+import { TASK_PRIORITIES, type ID, type TaskPriority, type TaskStatus } from '@/domain/types';
 import { useDbState, useRequiredUser, useServices } from '@/state/app-provider';
 
 /** Owner: create kitchen tasks and assign them to staff (Sprint 2). */
@@ -28,19 +29,22 @@ export default function TasksScreen() {
   const [details, setDetails] = useState('');
   const [assigneeId, setAssigneeId] = useState<ID | undefined>();
   const [batchId, setBatchId] = useState<ID | undefined>();
+  const [priority, setPriority] = useState<TaskPriority>(DEFAULT_TASK_PRIORITY);
   const [assigning, setAssigning] = useState<ID | null>(null);
+  const [prioritising, setPrioritising] = useState<ID | null>(null);
   const staff = staffMembers(state);
   const batches = Object.values(state.batches).filter((b) => b.status === 'published');
   const tasks = Object.values(state.tasks)
     .filter((t) => (filter === 'open' ? t.status !== 'done' : t.status === 'done'))
-    .sort((a, b) => (a.dueAt ?? a.createdAt).localeCompare(b.dueAt ?? b.createdAt));
+    .sort(compareTasks);
 
   const create = async () => {
     try {
-      await services.production.createTask(user.id, { title, details, assigneeId, batchId });
+      await services.production.createTask(user.id, { title, details, assigneeId, batchId, priority });
       toast('Task created');
       setTitle('');
       setDetails('');
+      setPriority(DEFAULT_TASK_PRIORITY);
     } catch (error) {
       showError(error);
     }
@@ -54,6 +58,12 @@ export default function TasksScreen() {
         <AppText variant="subheading">New task</AppText>
         <TextField placeholder="For example: Bake 24 cupcakes" value={title} onChangeText={setTitle} maxLength={80} />
         <TextField placeholder="Details (optional)" value={details} onChangeText={setDetails} maxLength={300} />
+        <AppText variant="label">Priority</AppText>
+        <View style={styles.chips}>
+          {TASK_PRIORITIES.map((p) => (
+            <Chip key={p} label={PRIORITY_LABELS[p]} selected={priority === p} onPress={() => setPriority(p)} testID={`priority-${p}`} />
+          ))}
+        </View>
         <AppText variant="label">Assign to</AppText>
         <View style={styles.chips}>
           <Chip label="Anyone" selected={!assigneeId} onPress={() => setAssigneeId(undefined)} />
@@ -92,6 +102,7 @@ export default function TasksScreen() {
               viewer={user}
               onStatus={(status) => setStatus(task.id, status)}
               onAssign={() => setAssigning(task.id)}
+              onPriority={() => setPrioritising(task.id)}
               onDelete={async () => {
                 const ok = await confirm({ title: 'Delete this task?', confirmLabel: 'Delete', destructive: true });
                 if (ok) services.production.deleteTask(user.id, task.id).then(() => toast('Task deleted')).catch(showError);
@@ -113,6 +124,22 @@ export default function TasksScreen() {
               .then(() => toast('Task assigned'))
               .catch(showError);
             setAssigning(null);
+          }}
+        />
+      ) : null}
+
+      {prioritising ? (
+        <SelectSheet
+          title="Priority"
+          options={TASK_PRIORITIES.map((p) => ({ key: p, label: PRIORITY_LABELS[p], detail: p === 'high' ? 'Shown first and highlighted' : undefined }))}
+          selectedKey={state.tasks[prioritising]?.priority ?? DEFAULT_TASK_PRIORITY}
+          onClose={() => setPrioritising(null)}
+          onSelect={(key) => {
+            services.production
+              .setTaskPriority(user.id, prioritising, key as TaskPriority)
+              .then(() => toast(`Priority set to ${PRIORITY_LABELS[key as TaskPriority]}`))
+              .catch(showError);
+            setPrioritising(null);
           }}
         />
       ) : null}

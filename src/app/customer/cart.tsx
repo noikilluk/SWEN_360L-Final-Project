@@ -14,16 +14,18 @@ import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { Stepper } from '@/components/ui/stepper';
 import { AppText } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { cartView } from '@/data/selectors';
 import { formatMoney } from '@/domain/money';
 import { formatDay } from '@/domain/time';
 import { MAX_UNITS_PER_LINE } from '@/services/cart-service';
 import { useDbState, useNow, useRequiredUser, useServices } from '@/state/app-provider';
 import { HOME_HREF } from '@/state/navigation';
+import { useTheme } from '@/state/theme';
 
 /** Cart and pickup (wireframe 5.5, US-03, US-04, FR-06, FR-07). */
 export default function CartScreen() {
+  const { colors } = useTheme();
   const user = useRequiredUser();
   const state = useDbState();
   const services = useServices();
@@ -124,7 +126,7 @@ export default function CartScreen() {
                   accessibilityLabel={`Remove ${line.product?.name ?? 'item'}`}
                   hitSlop={10}
                   onPress={() => run(() => services.cart.removeItem(user.id, line.item.id))}>
-                  <Icon name="trash" size={18} color={Colors.textSecondary} />
+                  <Icon name="trash" size={18} color={colors.textSecondary} />
                 </Pressable>
               </View>
               <AppText variant="caption" color="textSecondary">
@@ -182,7 +184,7 @@ export default function CartScreen() {
         <KeyValue label="Total" value={formatMoney(view.subtotal)} strong />
       </Card>
       <View style={styles.payment}>
-        <Icon name="payment" size={18} color={Colors.textSecondary} />
+        <Icon name="payment" size={18} color={colors.textSecondary} />
         <AppText variant="caption" color="textSecondary">
           Payment: simulated card ending {state.settings.simulatedCardLast4}. No real money is charged.
         </AppText>

@@ -1,4 +1,5 @@
 import { Database, storageKey } from '@/data/database';
+import { SCHEMA_VERSION } from '@/data/schema';
 import { MemoryStorage } from '@/data/storage';
 import type { User } from '@/domain/types';
 
@@ -66,6 +67,26 @@ describe('local database (data persistence and integrity)', () => {
     expect(db.getState().orders).toEqual({});
     expect(db.getState().users.u1).toBeDefined();
     expect([...storage.data.keys()].some((key) => key.startsWith('batchbite:corrupt:orders:'))).toBe(true);
+  });
+
+  it('upgrades data saved by the previous version (tasks get a priority) and saves the upgrade', async () => {
+    const storage = new MemoryStorage();
+    const oldTask = {
+      id: 't1',
+      title: 'Bake',
+      details: '',
+      status: 'todo',
+      createdAt: '2026-10-19T07:00:00.000Z',
+      createdBy: 'o',
+      updatedAt: '2026-10-19T07:00:00.000Z',
+    };
+    storage.data.set(storageKey('tasks'), JSON.stringify({ t1: oldTask }));
+    storage.data.set(storageKey('meta'), JSON.stringify({ schemaVersion: 1, orderSequence: 1000 }));
+    const { db } = await Database.open(storage);
+    expect(db.getState().tasks.t1).toMatchObject({ title: 'Bake', priority: 'medium' });
+    expect(db.getState().meta.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(JSON.parse(storage.data.get(storageKey('tasks')) ?? '{}').t1.priority).toBe('medium');
+    expect(JSON.parse(storage.data.get(storageKey('meta')) ?? '{}').schemaVersion).toBe(SCHEMA_VERSION);
   });
 
   it('runs transactions one at a time', async () => {

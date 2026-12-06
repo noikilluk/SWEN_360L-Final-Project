@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { HeaderActions } from '@/components/header-actions';
 import { ProductImage } from '@/components/product-image';
@@ -9,19 +9,21 @@ import { Banner, SectionTitle } from '@/components/ui/misc';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { batchSummary, pendingChangeRequests } from '@/data/selectors';
 import { isOpen, soldQuantity } from '@/domain/batch';
 import { formatMoney } from '@/domain/money';
 import { isLowStock } from '@/domain/recipe';
 import { DAY, formatDay, formatRelativeDateTime, formatTime, isSameDay } from '@/domain/time';
 import { useDbState, useNow, useRequiredUser } from '@/state/app-provider';
+import { makeStyles } from '@/state/theme';
 
 /**
  * Owner dashboard (US-07, FR-09): today at a glance, things that need
  * attention, and confirmed orders per batch.
  */
 export default function OwnerDashboard() {
+  const styles = useStyles();
   const user = useRequiredUser();
   const state = useDbState();
   const now = useNow();
@@ -128,6 +130,7 @@ export default function OwnerDashboard() {
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.stat}>
       <AppText variant="title" numberOfLines={1} adjustsFontSizeToFit>
@@ -140,12 +143,12 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.three },
   stat: {
     flexGrow: 1,
     flexBasis: '45%',
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: c.primarySoft,
     borderRadius: Radius.lg,
     padding: Spacing.four,
     gap: Spacing.half,
@@ -155,4 +158,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   flex: { flex: 1, minWidth: 0 },
   statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-});
+}));

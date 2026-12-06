@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { addDays, combineDayAndTime, dayKey, formatDay, formatNumericDate, formatTime, startOfDay } from '@/domain/time';
+import { makeStyles, useTheme } from '@/state/theme';
 
 import { Button } from './ui/button';
 import { Icon } from './ui/icon';
@@ -28,6 +29,7 @@ export function DateTimeField({
   onChange: (value: Date) => void;
   error?: string | null;
 }) {
+  const styles = useStyles();
   const [picker, setPicker] = useState<'date' | 'time' | null>(null);
   return (
     <View style={styles.wrap}>
@@ -106,6 +108,8 @@ function FieldButton({
   accessibilityLabel: string;
   invalid: boolean;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -115,7 +119,7 @@ function FieldButton({
       <AppText variant="body" style={styles.flex}>
         {text}
       </AppText>
-      <Icon name={icon} size={20} color={Colors.primary} />
+      <Icon name={icon} size={20} color={colors.primaryText} />
     </Pressable>
   );
 }
@@ -133,6 +137,8 @@ function PickerSheet({
   onSelect: (option: Option) => void;
   onClose: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const initialIndex = Math.max(0, options.findIndex((o) => o.key === selectedKey));
   return (
@@ -157,10 +163,10 @@ function PickerSheet({
                   accessibilityState={{ selected }}
                   onPress={() => onSelect(item)}
                   style={[styles.option, selected && styles.optionSelected]}>
-                  <AppText variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'primary' : 'text'} style={styles.flex}>
+                  <AppText variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'primaryText' : 'text'} style={styles.flex}>
                     {item.label}
                   </AppText>
-                  {selected ? <Icon name="check" size={18} color={Colors.primary} /> : null}
+                  {selected ? <Icon name="check" size={18} color={colors.primaryText} /> : null}
                 </Pressable>
               );
             }}
@@ -172,7 +178,7 @@ function PickerSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: { gap: Spacing.one },
   row: { flexDirection: 'row', gap: Spacing.three },
   field: {
@@ -180,18 +186,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.2,
-    borderColor: Colors.primaryMuted,
+    borderColor: c.primaryMuted,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.three,
     minHeight: 48,
     gap: Spacing.two,
   },
-  invalid: { borderColor: Colors.danger },
-  pressed: { backgroundColor: Colors.primarySoft },
+  invalid: { borderColor: c.danger },
+  pressed: { backgroundColor: c.primarySoft },
   flex: { flex: 1 },
-  backdrop: { flex: 1, backgroundColor: Colors.overlay, justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: Colors.background,
+    backgroundColor: c.background,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     padding: Spacing.four,
@@ -209,5 +215,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.sm,
   },
-  optionSelected: { backgroundColor: Colors.primarySoft },
-});
+  optionSelected: { backgroundColor: c.primarySoft },
+}));

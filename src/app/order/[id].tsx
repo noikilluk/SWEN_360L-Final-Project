@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { OrderStatusBadge, PAYMENT_LABELS, StatusTimeline } from '@/components/order-parts';
 import { QrCode } from '@/components/qr-code';
@@ -10,7 +10,7 @@ import { useFeedback } from '@/components/ui/feedback';
 import { Banner, Divider, EmptyState, KeyValue, SectionTitle } from '@/components/ui/misc';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { getOrderForViewer, paymentsForOrder, requestsForOrder } from '@/data/selectors';
 import { formatMoney, parseMoney } from '@/domain/money';
 import { STATUS_LABELS, nextKitchenStatus } from '@/domain/order-state';
@@ -20,9 +20,11 @@ import type { ChangeRequest, Order } from '@/domain/types';
 import { collectionQrPayload } from '@/services/order-helpers';
 import { expectedReadyTime } from '@/services/order-service';
 import { useDbState, useRequiredUser, useServices } from '@/state/app-provider';
+import { makeStyles } from '@/state/theme';
 
 /** Order details for customers (status, QR code, changes) and staff (production actions). */
 export default function OrderDetailScreen() {
+  const styles = useStyles();
   const { id, placed } = useLocalSearchParams<{ id: string; placed?: string }>();
   const user = useRequiredUser();
   const state = useDbState();
@@ -297,6 +299,7 @@ function RequestCard({
   onWithdraw?: () => void;
   onReview?: () => void;
 }) {
+  const styles = useStyles();
   const state = useDbState();
   const tone = request.status === 'approved' ? 'success' : request.status === 'pending' ? 'warning' : 'neutral';
   const variantName = (versionId: string, variantId: string) =>
@@ -341,10 +344,10 @@ function RequestCard({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   qrCard: { alignItems: 'center', gap: Spacing.three, paddingVertical: Spacing.five },
   code: {
-    backgroundColor: Colors.surface,
+    backgroundColor: c.surface,
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.two,
     borderRadius: Radius.sm,
@@ -356,4 +359,4 @@ const styles = StyleSheet.create({
   item: { gap: Spacing.half },
   note: { gap: Spacing.half, marginTop: Spacing.one },
   section: { gap: Spacing.three },
-});
+}));

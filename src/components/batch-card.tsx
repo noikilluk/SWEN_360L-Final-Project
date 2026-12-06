@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { type BatchBadge, batchBadges, findNextBatch, remainingRatio } from '@/domain/batch';
 import { formatMoney } from '@/domain/money';
 import { formatDay, formatRelativeDateTime } from '@/domain/time';
 import type { Batch, Product, Settings } from '@/domain/types';
+import { makeStyles } from '@/state/theme';
 
 import { ProductImage } from './product-image';
 import { Badge, type BadgeTone } from './ui/badge';
@@ -39,6 +40,7 @@ export function BatchCard({
   now: Date;
   onPress: () => void;
 }) {
+  const styles = useStyles();
   const badges = batchBadges(batch, now, settings);
   const unavailable = badges.includes('sold_out') || badges.includes('closed');
   const next = unavailable ? findNextBatch(batch, allBatches, now) : undefined;
@@ -83,12 +85,12 @@ export function BatchCard({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Spacing.three },
-  unavailable: { backgroundColor: '#F7F7F8' },
+  unavailable: { backgroundColor: c.surfaceMuted },
   body: { flex: 1, gap: Spacing.one + 2, minWidth: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 20 },
   flex: { flex: 1, minWidth: 0 },
-  muted: { color: Colors.textMuted },
-});
+  muted: { color: c.textMuted },
+}));

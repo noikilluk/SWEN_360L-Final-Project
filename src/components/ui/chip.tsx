@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/state/theme';
 
 import { AppText } from './text';
 
@@ -16,6 +17,7 @@ export interface ChipProps {
 
 /** Selectable chip used for filters, product options and pickup slots. */
 export function Chip({ label, selected, disabled, onPress, detail, testID }: ChipProps) {
+  const styles = useStyles();
   return (
     <Pressable
       testID={testID}
@@ -41,20 +43,20 @@ export function Chip({ label, selected, disabled, onPress, detail, testID }: Chi
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   chip: {
     borderWidth: 1.2,
-    borderColor: Colors.primary,
+    borderColor: c.primary,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    backgroundColor: Colors.background,
+    backgroundColor: c.background,
     minHeight: 38,
     justifyContent: 'center',
   },
-  selected: { backgroundColor: Colors.primary },
-  pressed: { backgroundColor: Colors.primarySoft },
-  disabled: { opacity: 0.4, borderColor: Colors.track },
+  selected: { backgroundColor: c.primary },
+  pressed: { backgroundColor: c.primarySoft },
+  disabled: { opacity: 0.4, borderColor: c.track },
   label: { fontFamily: Fonts.semibold },
-  selectedLabel: { color: Colors.inverse },
-});
+  selectedLabel: { color: c.inverse },
+}));

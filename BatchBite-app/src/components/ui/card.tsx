@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/state/theme';
 
 type CardProps = ViewProps & {
   /** `surface` is the grey cell from the wireframes; `outline` is white with a border. */
@@ -11,7 +12,7 @@ type CardProps = ViewProps & {
 };
 
 export function Card({ tone = 'surface', onPress, style, children, accessibilityLabel, ...rest }: CardProps) {
-  const toneStyle = TONE_STYLES[tone];
+  const toneStyle = useToneStyles()[tone];
   if (onPress) {
     return (
       <Pressable
@@ -31,14 +32,14 @@ export function Card({ tone = 'surface', onPress, style, children, accessibility
   );
 }
 
-const TONE_STYLES = StyleSheet.create({
-  surface: { backgroundColor: Colors.surface },
-  outline: { backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.border },
-  primary: { backgroundColor: Colors.primarySoft },
-  warning: { backgroundColor: '#FBF4D8', borderWidth: 1, borderColor: Colors.warning },
-  danger: { backgroundColor: Colors.dangerSoft },
-  success: { backgroundColor: Colors.successSoft },
-});
+const useToneStyles = makeStyles((c) => ({
+  surface: { backgroundColor: c.surface },
+  outline: { backgroundColor: c.background, borderWidth: 1, borderColor: c.border },
+  primary: { backgroundColor: c.primarySoft },
+  warning: { backgroundColor: c.warningSoft, borderWidth: 1, borderColor: c.warning },
+  danger: { backgroundColor: c.dangerSoft },
+  success: { backgroundColor: c.successSoft },
+}));
 
 const styles = StyleSheet.create({
   card: { borderRadius: Radius.lg, padding: Spacing.four, gap: Spacing.two },

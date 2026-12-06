@@ -162,10 +162,14 @@ export class Database {
 
     const state = migrate(loaded as unknown as DbState);
     const db = new Database(storage, state);
-    if (recoveredKeys.length) {
-      // Persist the repaired tables so the problem does not repeat on next launch.
+    // Save repaired tables (so the problem does not repeat on next launch) and
+    // tables an upgrade changed (so the upgrade only runs once).
+    const changedKeys = DB_KEYS.filter(
+      (key) => recoveredKeys.includes(key) || (state[key] !== loaded[key] && JSON.stringify(state[key]) !== JSON.stringify(loaded[key])),
+    );
+    if (changedKeys.length) {
       await db.transaction((tx) => {
-        for (const key of recoveredKeys) {
+        for (const key of changedKeys) {
           tx.replaceKey(key, state[key]);
         }
       });

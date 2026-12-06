@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
 
 import { BatchCard } from '@/components/batch-card';
 import { HeaderActions } from '@/components/header-actions';
@@ -10,16 +10,19 @@ import { Icon } from '@/components/ui/icon';
 import { EmptyState } from '@/components/ui/misc';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { AppText } from '@/components/ui/text';
-import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
 import { customerBatches } from '@/data/selectors';
 import { canOrder, isClosingSoon, isPickupToday } from '@/domain/batch';
 import { useDbState, useNow } from '@/state/app-provider';
+import { makeStyles, useTheme } from '@/state/theme';
 
 const FILTERS = ['All', 'Open now', 'Closing soon', 'Pickup today'] as const;
 type Filter = (typeof FILTERS)[number];
 
 /** Customer Home (wireframe 5.3, US-02): this week's batches with search and filters. */
 export default function HomeScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const state = useDbState();
   const now = useNow();
   const [query, setQuery] = useState('');
@@ -45,12 +48,12 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.search}>
-        <Icon name="search" size={18} color={Colors.textSecondary} />
+        <Icon name="search" size={18} color={colors.textSecondary} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder="Search Desserts"
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={colors.textMuted}
           style={styles.searchInput}
           accessibilityLabel="Search desserts"
           returnKeyType="search"
@@ -98,18 +101,18 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   intro: { gap: Spacing.half },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    backgroundColor: Colors.surface,
+    backgroundColor: c.surface,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.three,
     minHeight: 46,
   },
-  searchInput: { flex: 1, fontFamily: Fonts.regular, fontSize: 15, color: Colors.text, paddingVertical: Spacing.two, minWidth: 0 },
+  searchInput: { flex: 1, fontFamily: Fonts.regular, fontSize: 15, color: c.text, paddingVertical: Spacing.two, minWidth: 0 },
   filters: { gap: Spacing.two, paddingRight: Spacing.four },
   list: { gap: Spacing.three },
-});
+}));

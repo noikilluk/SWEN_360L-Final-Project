@@ -2,7 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import type { SFSymbol } from 'sf-symbols-typescript';
 import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/state/theme';
 
 /**
  * App icons. iOS uses SF Symbols; Android and web use Material Symbols (both
@@ -67,6 +67,10 @@ const ICONS = {
   ingredients: ['refrigerator.fill', 'kitchen'],
   inbox: ['tray.full.fill', 'list'],
   sparkles: ['sparkles', 'cake'],
+  sun: ['sun.max.fill', 'light_mode'],
+  moon: ['moon.fill', 'dark_mode'],
+  contrast: ['circle.lefthalf.filled', 'contrast'],
+  flag: ['flag.fill', 'flag'],
 } as const satisfies Record<string, readonly [SFSymbol, string]>;
 
 export type IconName = keyof typeof ICONS;
@@ -74,20 +78,22 @@ export type IconName = keyof typeof ICONS;
 export function Icon({
   name,
   size = 22,
-  color = Colors.text,
+  color,
   style,
 }: {
   name: IconName;
   size?: number;
+  /** Defaults to the theme's text colour. */
   color?: ColorValue;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { colors } = useTheme();
   const [ios, material] = ICONS[name];
   return (
     <SymbolView
       name={{ ios, android: material as never, web: material as never }}
       size={size}
-      tintColor={color}
+      tintColor={color ?? colors.text}
       style={style}
       // Icons are decorative; buttons carry their own accessibility labels.
       accessibilityElementsHidden

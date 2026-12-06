@@ -318,6 +318,10 @@ export interface ChangeRequest {
 export const TASK_STATUSES = ['todo', 'in_progress', 'done'] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
+/** How urgent a kitchen task is. Lists show High first. */
+export const TASK_PRIORITIES = ['high', 'medium', 'low'] as const;
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
 export interface ProductionTask {
   id: ID;
   batchId?: ID;
@@ -325,6 +329,7 @@ export interface ProductionTask {
   details: string;
   assigneeId?: ID;
   status: TaskStatus;
+  priority: TaskPriority;
   dueAt?: Timestamp;
   createdAt: Timestamp;
   createdBy: ID;

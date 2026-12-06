@@ -1,10 +1,11 @@
 import { Tabs } from 'expo-router';
 
-import { tabIcon, tabScreenOptions } from '@/components/tab-bar';
+import { tabIcon, useTabScreenOptions } from '@/components/tab-bar';
 import { useDbState } from '@/state/app-provider';
 
 /** Administrator navigation: accounts, settings, profile. */
 export default function AdminTabs() {
+  const tabScreenOptions = useTabScreenOptions();
   const state = useDbState();
   const resets = Object.values(state.resetRequests).filter((r) => r.status === 'pending').length;
   return (

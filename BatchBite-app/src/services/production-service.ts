@@ -1,12 +1,13 @@
 /**
  * Kitchen task assignment (Sprint 2: "production board and kitchen task
- * assignment"). Owners create tasks for a batch and assign them to kitchen
- * staff; staff move them from To do to Done.
+ * assignment"). Owners create tasks for a batch, give them a priority and
+ * assign them to kitchen staff; staff move them from To do to Done.
  */
 import { ensure } from '@/domain/errors';
 import { can, requireCapability } from '@/domain/permissions';
-import { formatDay } from '@/domain/time';
-import type { ID, ProductionTask, TaskStatus } from '@/domain/types';
+import { DEFAULT_TASK_PRIORITY, isTaskPriority, priorityForDue } from '@/domain/tasks';
+import { formatDay, toDate } from '@/domain/time';
+import type { ID, ProductionTask, TaskPriority, TaskStatus } from '@/domain/types';
 import { validateRequiredText } from '@/domain/validation';
 
 import { type ServiceContext, loadActor } from './context';
@@ -18,6 +19,13 @@ export interface TaskInput {
   batchId?: ID;
   assigneeId?: ID;
   dueAt?: Date;
+  /** Defaults to Medium. */
+  priority?: TaskPriority;
+}
+
+/** "Bake cupcakes (High priority)" for notifications; Medium and Low are not mentioned. */
+function describeTask(task: ProductionTask): string {
+  return task.priority === 'high' ? `${task.title} (High priority)` : task.title;
 }
 
 export class ProductionService {
@@ -29,6 +37,8 @@ export class ProductionService {
       const problem = validateRequiredText(input.title, 'a task title', 80);
       ensure(!problem, 'VALIDATION', problem ?? '');
       ensure(input.details.length <= 300, 'VALIDATION', 'Details can have at most 300 characters.');
+      const priority = input.priority ?? DEFAULT_TASK_PRIORITY;
+      ensure(isTaskPriority(priority), 'VALIDATION', 'Choose a priority: High, Medium or Low.');
       if (input.batchId) tx.require('batches', input.batchId, 'batch');
       if (input.assigneeId) {
         const assignee = tx.require('users', input.assigneeId, 'staff member');
@@ -42,6 +52,7 @@ export class ProductionService {
         batchId: input.batchId,
         assigneeId: input.assigneeId,
         status: 'todo',
+        priority,
         dueAt: input.dueAt?.toISOString(),
         createdAt: now,
         createdBy: actorId,
@@ -51,7 +62,7 @@ export class ProductionService {
         notifyUser(tx, this.ctx, input.assigneeId, {
           kind: 'task_assigned',
           title: 'New task for you',
-          body: `${task.title}${task.dueAt ? ` (due ${formatDay(task.dueAt)})` : ''}`,
+          body: `${describeTask(task)}${task.dueAt ? ` · due ${formatDay(task.dueAt)}` : ''}`,
           batchId: input.batchId,
         });
       }
@@ -61,7 +72,8 @@ export class ProductionService {
 
   /**
    * Creates one task per option for a batch, based on the confirmed orders,
-   * for example "Make 8 × Dessert box (Chocolate)".
+   * for example "Make 8 × Dessert box (Chocolate)". They are High priority when
+   * the batch is collected within a day, otherwise Medium.
    */
   generateBatchTasks(actorId: ID, batchId: ID, assigneeId?: ID): Promise<number> {
     return this.ctx.db.transaction((tx) => {
@@ -78,6 +90,7 @@ export class ProductionService {
       ensure(totals.size > 0, 'VALIDATION', 'There are no orders waiting for production in this batch.');
       const existingTitles = new Set(tx.all('tasks').filter((t) => t.batchId === batchId).map((t) => t.title));
       const now = this.ctx.now().toISOString();
+      const priority = priorityForDue(toDate(batch.collectionStart), this.ctx.now());
       let created = 0;
       for (const [variant, quantity] of totals) {
         const title = `Make ${quantity} × ${product.name} (${variant})`;
@@ -89,6 +102,7 @@ export class ProductionService {
           details: `For collection on ${formatDay(batch.collectionStart)}.`,
           assigneeId,
           status: 'todo',
+          priority,
           dueAt: batch.collectionStart,
           createdAt: now,
           createdBy: actorId,
@@ -100,7 +114,7 @@ export class ProductionService {
         notifyUser(tx, this.ctx, assigneeId, {
           kind: 'task_assigned',
           title: `${created} new task${created === 1 ? '' : 's'} for you`,
-          body: `${product.name} for ${formatDay(batch.collectionStart)}.`,
+          body: `${product.name} for ${formatDay(batch.collectionStart)}${priority === 'high' ? ' (High priority)' : ''}.`,
           batchId,
         });
       }
@@ -140,10 +154,30 @@ export class ProductionService {
         const assignee = tx.require('users', assigneeId, 'staff member');
         ensure(assignee.active && can(assignee, 'workOnTasks'), 'VALIDATION', 'Tasks can only go to active kitchen staff or owners.');
         if (assigneeId !== actorId) {
-          notifyUser(tx, this.ctx, assigneeId, { kind: 'task_assigned', title: 'New task for you', body: task.title, batchId: task.batchId });
+          notifyUser(tx, this.ctx, assigneeId, { kind: 'task_assigned', title: 'New task for you', body: describeTask(task), batchId: task.batchId });
         }
       }
       tx.put('tasks', { ...task, assigneeId, updatedAt: this.ctx.now().toISOString() });
+    });
+  }
+
+  /** Owners set how urgent a task is. The assignee is told when it becomes High. */
+  setTaskPriority(actorId: ID, taskId: ID, priority: TaskPriority) {
+    return this.ctx.db.transaction((tx) => {
+      requireCapability(loadActor(tx, actorId), 'assignTasks');
+      ensure(isTaskPriority(priority), 'VALIDATION', 'Choose a priority: High, Medium or Low.');
+      const task = tx.require('tasks', taskId, 'task');
+      if (task.priority === priority) return task;
+      const updated = tx.put('tasks', { ...task, priority, updatedAt: this.ctx.now().toISOString() });
+      if (priority === 'high' && task.status !== 'done' && task.assigneeId && task.assigneeId !== actorId) {
+        notifyUser(tx, this.ctx, task.assigneeId, {
+          kind: 'task_assigned',
+          title: 'Task is now High priority',
+          body: task.title,
+          batchId: task.batchId,
+        });
+      }
+      return updated;
     });
   }
 

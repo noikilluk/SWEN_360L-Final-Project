@@ -1,13 +1,14 @@
 /**
  * Order display pieces shared by customer and staff screens.
  */
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { formatMoney } from '@/domain/money';
 import { STATUS_LABELS } from '@/domain/order-state';
 import { formatAgo, formatDay, formatTime } from '@/domain/time';
 import type { Order, OrderStatus, PaymentStatus } from '@/domain/types';
+import { makeStyles, useTheme } from '@/state/theme';
 
 import { Badge, type BadgeTone } from './ui/badge';
 import { Card } from './ui/card';
@@ -44,6 +45,8 @@ export function OrderCard({
   customerName?: string;
   onPress: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const units = order.items.reduce((sum, i) => sum + i.quantity, 0);
   return (
     <Card onPress={onPress} accessibilityLabel={`Order ${order.number}, ${STATUS_LABELS[order.status]}`} style={styles.card}>
@@ -58,7 +61,7 @@ export function OrderCard({
         {order.items.map((i) => `${i.quantity} × ${i.productName} (${i.variantName})`).join(', ')}
       </AppText>
       <View style={styles.row}>
-        <Icon name="clock" size={16} color={Colors.textSecondary} />
+        <Icon name="clock" size={16} color={colors.textSecondary} />
         <AppText variant="caption" color="textSecondary" style={styles.flex}>
           Pickup {formatDay(order.slotStart)}, {formatTime(order.slotStart)} – {formatTime(order.slotEnd)}
         </AppText>
@@ -83,10 +86,12 @@ const TIMELINE: OrderStatus[] = ['confirmed', 'preparing', 'ready', 'collected']
 
 /** Confirmed → Preparing → Ready → Collected, with times for completed steps (US-05). */
 export function StatusTimeline({ order }: { order: Order }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   if (order.status === 'cancelled') {
     return (
       <View style={styles.cancelled}>
-        <Icon name="close" size={18} color={Colors.danger} />
+        <Icon name="close" size={18} color={colors.danger} />
         <AppText variant="bodyStrong" color="danger">
           Cancelled{order.cancelReason ? `: ${order.cancelReason}` : ''}
         </AppText>
@@ -104,7 +109,7 @@ export function StatusTimeline({ order }: { order: Order }) {
           <View key={status} style={styles.step}>
             <View style={styles.stepMarker}>
               <View style={[styles.dot, done && styles.dotDone, isMissedStep && styles.dotMissed]}>
-                {done ? <Icon name="check" size={12} color={Colors.inverse} /> : null}
+                {done ? <Icon name="check" size={12} color={colors.inverse} /> : null}
               </View>
               {index < TIMELINE.length - 1 ? <View style={[styles.line, index < reachedIndex && styles.lineDone]} /> : null}
             </View>
@@ -125,7 +130,7 @@ export function StatusTimeline({ order }: { order: Order }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   card: { gap: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   flex: { flex: 1, minWidth: 0 },
@@ -137,15 +142,15 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     borderWidth: 2,
-    borderColor: Colors.track,
-    backgroundColor: Colors.background,
+    borderColor: c.track,
+    backgroundColor: c.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dotDone: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-  dotMissed: { backgroundColor: Colors.danger, borderColor: Colors.danger },
-  line: { flex: 1, width: 2, backgroundColor: Colors.track, marginVertical: 2 },
-  lineDone: { backgroundColor: Colors.primary },
+  dotDone: { backgroundColor: c.primary, borderColor: c.primary },
+  dotMissed: { backgroundColor: c.danger, borderColor: c.danger },
+  line: { flex: 1, width: 2, backgroundColor: c.track, marginVertical: 2 },
+  lineDone: { backgroundColor: c.primary },
   stepText: { flex: 1, paddingBottom: Spacing.two },
   cancelled: {
     flexDirection: 'row',
@@ -153,6 +158,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: Spacing.three,
     borderRadius: Radius.md,
-    backgroundColor: Colors.dangerSoft,
+    backgroundColor: c.dangerSoft,
   },
-});
+}));

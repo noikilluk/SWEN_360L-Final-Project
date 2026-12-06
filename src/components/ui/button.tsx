@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
+import { themed, useTheme } from '@/state/theme';
 
 import { Icon, type IconName } from './icon';
 import { AppText } from './text';
@@ -36,8 +37,9 @@ export function Button({
   accessibilityHint,
   testID,
 }: ButtonProps) {
+  const { scheme } = useTheme();
   const inactive = disabled || loading;
-  const palette = PALETTES[variant];
+  const palette = PALETTES[scheme][variant];
   return (
     <Pressable
       testID={testID}
@@ -71,13 +73,13 @@ export function Button({
   );
 }
 
-const PALETTES: Record<Variant, { background: string; pressed: string; border: string; text: string }> = {
-  primary: { background: Colors.primary, pressed: Colors.primaryPressed, border: Colors.primary, text: Colors.inverse },
-  outline: { background: Colors.background, pressed: Colors.primarySoft, border: Colors.primary, text: Colors.text },
-  soft: { background: Colors.primarySoft, pressed: '#EAD5F8', border: Colors.primarySoft, text: Colors.primary },
-  ghost: { background: 'transparent', pressed: Colors.surface, border: 'transparent', text: Colors.primary },
-  danger: { background: Colors.background, pressed: Colors.dangerSoft, border: Colors.danger, text: Colors.danger },
-};
+const PALETTES = themed((c): Record<Variant, { background: string; pressed: string; border: string; text: string }> => ({
+  primary: { background: c.primary, pressed: c.primaryPressed, border: c.primary, text: c.inverse },
+  outline: { background: c.background, pressed: c.primarySoft, border: c.primary, text: c.text },
+  soft: { background: c.primarySoft, pressed: c.primarySoftPressed, border: c.primarySoft, text: c.primaryText },
+  ghost: { background: 'transparent', pressed: c.surface, border: 'transparent', text: c.primaryText },
+  danger: { background: c.background, pressed: c.dangerSoft, border: c.danger, text: c.danger },
+}));
 
 const styles = StyleSheet.create({
   base: {

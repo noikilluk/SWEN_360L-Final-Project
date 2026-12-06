@@ -6,28 +6,30 @@ import {
   RethinkSans_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/rethink-sans';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { FeedbackProvider } from '@/components/ui/feedback';
-import { Colors } from '@/constants/theme';
 import { AppProvider, useCurrentUser } from '@/state/app-provider';
+import { DarkColors, LightColors, type Palette } from '@/constants/theme';
+import { AppThemeProvider, useTheme } from '@/state/theme';
 import { useNotificationBridge } from '@/state/use-notification-bridge';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-const navigationTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: Colors.primary,
-    background: Colors.background,
-    card: Colors.background,
-    text: Colors.text,
-    border: Colors.border,
-  },
+/** React Navigation's colours (screen backgrounds during transitions), per theme. */
+function navigationTheme(base: typeof DefaultTheme, c: Palette): typeof DefaultTheme {
+  return {
+    ...base,
+    colors: { ...base.colors, primary: c.primaryText, background: c.background, card: c.background, text: c.text, border: c.border },
+  };
+}
+
+const NAVIGATION_THEMES = {
+  light: navigationTheme(DefaultTheme, LightColors),
+  dark: navigationTheme(DarkTheme, DarkColors),
 };
 
 export default function RootLayout() {
@@ -39,15 +41,28 @@ export default function RootLayout() {
     RethinkSans_800ExtraBold,
   });
 
-  useEffect(() => {
-    if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => undefined);
-  }, [fontsLoaded, fontError]);
-
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <StatusBar style="dark" />
+    <AppThemeProvider>
+      <ThemedRoot />
+    </AppThemeProvider>
+  );
+}
+
+/** Everything below the theme provider, drawn in the user's chosen appearance. */
+function ThemedRoot() {
+  const { scheme } = useTheme();
+
+  // Rendered only once fonts and the saved appearance are loaded, so the splash
+  // screen never gives way to a flash of the wrong colours.
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+
+  return (
+    <ThemeProvider value={NAVIGATION_THEMES[scheme]}>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <FeedbackProvider>
         <AppProvider>
           <RootNavigator />
@@ -63,13 +78,14 @@ export default function RootLayout() {
  * redirects back to the start instead of opening it.
  */
 function RootNavigator() {
+  const { colors } = useTheme();
   const user = useCurrentUser();
   const role = user?.role;
   const isStaff = role === 'owner' || role === 'kitchen';
   useNotificationBridge(user?.id ?? null);
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.background } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="index" />
 
       <Stack.Protected guard={!user}>

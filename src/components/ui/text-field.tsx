@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
-import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
+import { Fonts, Radius, Spacing } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/state/theme';
 
 import { Icon } from './icon';
 import { AppText } from './text';
@@ -16,9 +17,11 @@ export type TextFieldProps = TextInputProps & {
 
 /** Labelled input with a purple outline, inline error and optional helper text. */
 export function TextField({ label, error, helper, password, style, multiline, ...rest }: TextFieldProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
-  const borderColor = error ? Colors.danger : focused ? Colors.primary : Colors.primaryMuted;
+  const borderColor = error ? colors.danger : focused ? colors.primary : colors.primaryMuted;
 
   return (
     <View style={styles.wrapper}>
@@ -29,7 +32,7 @@ export function TextField({ label, error, helper, password, style, multiline, ..
       ) : null}
       <View style={[styles.inputRow, { borderColor }, multiline && styles.multilineRow]}>
         <TextInput
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={colors.textMuted}
           style={[styles.input, multiline && styles.multiline, style]}
           secureTextEntry={password ? hidden : rest.secureTextEntry}
           autoCapitalize={password ? 'none' : rest.autoCapitalize}
@@ -54,7 +57,7 @@ export function TextField({ label, error, helper, password, style, multiline, ..
             onPress={() => setHidden((value) => !value)}
             hitSlop={10}
             style={styles.eye}>
-            <Icon name={hidden ? 'eye' : 'eyeOff'} size={18} color={Colors.textSecondary} />
+            <Icon name={hidden ? 'eye' : 'eyeOff'} size={18} color={colors.textSecondary} />
           </Pressable>
         ) : null}
       </View>
@@ -71,7 +74,7 @@ export function TextField({ label, error, helper, password, style, multiline, ..
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrapper: { gap: Spacing.one },
   label: { marginBottom: Spacing.half },
   inputRow: {
@@ -79,7 +82,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.2,
     borderRadius: Radius.md,
-    backgroundColor: Colors.background,
+    backgroundColor: c.background,
     minHeight: 48,
   },
   multilineRow: { alignItems: 'flex-start' },
@@ -89,9 +92,9 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     fontFamily: Fonts.regular,
     fontSize: 15,
-    color: Colors.text,
+    color: c.text,
     minWidth: 0,
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
   eye: { paddingHorizontal: Spacing.three, alignSelf: 'stretch', justifyContent: 'center' },
-});
+}));

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AppearanceSwitch } from '@/components/appearance-switch';
 import { HeaderActions } from '@/components/header-actions';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -44,6 +45,14 @@ export default function AdminSettings() {
       inTabs
       header={<ScreenHeader title="Settings" right={<HeaderActions />} />}
       footer={changed ? <Button title="Save settings" variant="primary" onPress={save} loading={busy} /> : undefined}>
+      <SectionTitle title="Appearance" />
+      <Card>
+        <AppearanceSwitch />
+        <AppText variant="caption" color="textSecondary">
+          Changes straight away on this device. It is not part of the business settings below, so there is nothing to save.
+        </AppText>
+      </Card>
+
       <TextField label="Business name" value={draft.businessName} onChangeText={(v) => set('businessName', v)} maxLength={40} />
 
       <SectionTitle title="Ordering" />

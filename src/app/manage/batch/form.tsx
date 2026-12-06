@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { DateTimeField } from '@/components/date-time-field';
 import { ProductImage } from '@/components/product-image';
@@ -12,17 +12,19 @@ import { Banner, EmptyState } from '@/components/ui/misc';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { Stepper } from '@/components/ui/stepper';
 import { AppText } from '@/components/ui/text';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { soldQuantity } from '@/domain/batch';
 import { findShortfalls, formatQuantity } from '@/domain/recipe';
 import { addDays, combineDayAndTime, formatDay, formatTime, isSameDay, startOfDay, toDate } from '@/domain/time';
 import { estimateBatchNeeds } from '@/services/batch-service';
 import { useDbState, useNow, useRequiredUser, useServices } from '@/state/app-provider';
+import { makeStyles } from '@/state/theme';
 
 const QUICK_QUANTITIES = [12, 20, 24, 30, 40, 60];
 
 /** Create or edit a batch (wireframe 5.6, US-06, FR-03). */
 export default function BatchFormScreen() {
+  const styles = useStyles();
   const { batchId, productId: initialProductId } = useLocalSearchParams<{ batchId?: string; productId?: string }>();
   const user = useRequiredUser();
   const state = useDbState();
@@ -114,7 +116,7 @@ export default function BatchFormScreen() {
                 onPress={() => setProductId(p.id)}
                 style={[styles.product, selected && styles.productSelected, locked && styles.locked]}>
                 <ProductImage product={p} size={56} />
-                <AppText variant="small" align="center" numberOfLines={2} color={selected ? 'primary' : 'text'}>
+                <AppText variant="small" align="center" numberOfLines={2} color={selected ? 'primaryText' : 'text'}>
                   {p.name}
                 </AppText>
               </Pressable>
@@ -194,6 +196,7 @@ export default function BatchFormScreen() {
 }
 
 function SlotSetting(props: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
+  const styles = useStyles();
   return (
     <View style={styles.slotRow}>
       <AppText variant="body" style={styles.flex}>
@@ -204,7 +207,7 @@ function SlotSetting(props: { label: string; value: number; min: number; max: nu
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   section: { gap: Spacing.two },
   products: { gap: Spacing.two, paddingRight: Spacing.four },
   product: {
@@ -214,13 +217,13 @@ const styles = StyleSheet.create({
     padding: Spacing.two,
     borderRadius: Radius.md,
     borderWidth: 1.5,
-    borderColor: Colors.border,
+    borderColor: c.border,
   },
-  productSelected: { borderColor: Colors.primary, backgroundColor: Colors.primarySoft },
+  productSelected: { borderColor: c.primary, backgroundColor: c.primarySoft },
   locked: { opacity: 0.4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   slotRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   flex: { flex: 1 },
-  preview: { backgroundColor: Colors.surface, padding: Spacing.four, borderRadius: Radius.md, gap: Spacing.one },
+  preview: { backgroundColor: c.surface, padding: Spacing.four, borderRadius: Radius.md, gap: Spacing.one },
   footer: { flexDirection: 'row', gap: Spacing.three },
-});
+}));

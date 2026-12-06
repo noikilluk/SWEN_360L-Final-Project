@@ -5,38 +5,17 @@
  * - #F3F3F3 cells and search bar, #D9D9D9 progress bar track
  * - #EFD87D "Closing soon" labels, #58CA99 "Pickup today" labels
  * - Rethink Sans for all text
+ *
+ * The dark palette keeps the same purple identity. Every text colour has at
+ * least 4.5:1 contrast on the background it is used on, in both palettes.
+ * Screens read colours through `useTheme()` or `makeStyles()` in
+ * `src/state/theme.tsx`, so they switch when the user changes the appearance.
  */
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Colors = {
-  primary: '#7E00CC',
-  primaryPressed: '#6200A0',
-  primarySoft: '#F4E8FC',
-  primaryMuted: '#C9A3E6',
-  background: '#FFFFFF',
-  surface: '#F3F3F3',
-  surfaceStrong: '#E9E9EC',
-  track: '#D9D9D9',
-  border: '#E2E2E6',
-  text: '#000000',
-  textSecondary: '#55555F',
-  textMuted: '#85858F',
-  inverse: '#FFFFFF',
-  warning: '#EFD87D',
-  warningText: '#4D3D00',
-  success: '#58CA99',
-  successSoft: '#E3F6EC',
-  successText: '#0B4A2F',
-  danger: '#C62E2E',
-  dangerSoft: '#FCEBEB',
-  info: '#E6EEFB',
-  infoText: '#1F4A87',
-  overlay: 'rgba(0,0,0,0.45)',
-} as const;
-
-export type ColorName = keyof typeof Colors;
+export * from './colors';
 
 /** Rethink Sans faces loaded in the root layout. Android needs one family per weight. */
 export const Fonts = {

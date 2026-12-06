@@ -11,13 +11,15 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { Screen, ScreenHeader } from '@/components/ui/screen';
 import { Stepper } from '@/components/ui/stepper';
 import { AppText } from '@/components/ui/text';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { slotsByDay } from '@/data/selectors';
 import { addDays, combineDayAndTime, formatDay, formatTime, startOfDay } from '@/domain/time';
 import { useDbState, useRequiredUser, useServices } from '@/state/app-provider';
+import { useTheme } from '@/state/theme';
 
 /** Pickup slots and their order limits (US-04, FR-06). */
 export default function SlotsScreen() {
+  const { colors } = useTheme();
   const user = useRequiredUser();
   const state = useDbState();
   const services = useServices();
@@ -97,7 +99,7 @@ export default function SlotsScreen() {
                       const ok = await confirm({ title: 'Remove this slot?', confirmLabel: 'Remove', destructive: true });
                       if (ok) await run(() => services.batches.deleteSlot(user.id, slot.id), 'Slot removed');
                     }}>
-                    <Icon name="trash" size={20} color={Colors.textSecondary} />
+                    <Icon name="trash" size={20} color={colors.textSecondary} />
                   </Pressable>
                 </View>
               </Card>

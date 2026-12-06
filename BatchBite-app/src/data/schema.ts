@@ -2,6 +2,7 @@
  * Shape of everything the app stores. Each top-level key is saved under its own
  * storage key, so a change to one table only rewrites that table.
  */
+import { DEFAULT_TASK_PRIORITY, isTaskPriority } from '@/domain/tasks';
 import type {
   AppNotification,
   Batch,
@@ -72,7 +73,12 @@ export const TABLE_NAMES: readonly TableName[] = [
 
 export const DB_KEYS: readonly DbKey[] = [...TABLE_NAMES, 'settings', 'meta'];
 
-export const SCHEMA_VERSION = 1;
+/**
+ * Version history:
+ * 1. Phase 2 release.
+ * 2. Kitchen tasks have a priority (older tasks become Medium).
+ */
+export const SCHEMA_VERSION = 2;
 
 export const DEFAULT_SETTINGS: Settings = {
   businessName: 'BatchBite Bakery',
@@ -108,12 +114,18 @@ export function emptyState(): DbState {
 }
 
 /**
- * Brings data saved by an older version of the app up to date. There is only
- * one schema version so far; future versions add a step here instead of
- * discarding users' data.
+ * Brings data saved by an older version of the app up to date, one version at
+ * a time, instead of discarding users' data.
  */
 export function migrate(state: DbState): DbState {
   let current = state;
+  if (current.meta.schemaVersion < 2) {
+    // Version 2 added task priorities.
+    const tasks = Object.fromEntries(
+      Object.entries(current.tasks).map(([id, task]) => [id, isTaskPriority(task.priority) ? task : { ...task, priority: DEFAULT_TASK_PRIORITY }]),
+    );
+    current = { ...current, tasks };
+  }
   if (current.meta.schemaVersion < SCHEMA_VERSION) {
     current = { ...current, meta: { ...current.meta, schemaVersion: SCHEMA_VERSION } };
   }

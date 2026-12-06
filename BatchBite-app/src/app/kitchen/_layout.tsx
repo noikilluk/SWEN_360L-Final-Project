@@ -1,10 +1,11 @@
 import { Tabs } from 'expo-router';
 
-import { tabIcon, tabScreenOptions } from '@/components/tab-bar';
+import { tabIcon, useTabScreenOptions } from '@/components/tab-bar';
 import { useCurrentUser, useDbState } from '@/state/app-provider';
 
 /** Kitchen staff navigation: production board, tasks, QR scan, profile (US-08). */
 export default function KitchenTabs() {
+  const tabScreenOptions = useTabScreenOptions();
   const state = useDbState();
   const user = useCurrentUser();
   const openTasks = Object.values(state.tasks).filter(
